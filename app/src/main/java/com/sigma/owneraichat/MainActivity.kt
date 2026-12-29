@@ -27,6 +27,7 @@ import java.util.concurrent.Executors
 class MainActivity : AppCompatActivity() {
 
     private val executor = Executors.newSingleThreadExecutor()
+    private val syncExecutor = Executors.newSingleThreadExecutor()
     private val messages = mutableListOf<ChatMessage>()
 
     private lateinit var adapter: ChatAdapter
@@ -36,7 +37,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvAppTitle: TextView
     private lateinit var tvWelcomeTitle: TextView
     private lateinit var tvModelSubtitle: TextView
-    private lateinit var tvOwnerCardSub: TextView
+    private lateinit var tvSyncCardSub: TextView
     private lateinit var tvHomeCode: TextView
     private lateinit var tvStatus: TextView
     private lateinit var emptyState: ScrollView
@@ -44,7 +45,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etPrompt: EditText
     private lateinit var btnSend: Button
     private lateinit var btnClear: TextView
-    private lateinit var btnOwner: TextView
+    private lateinit var btnModels: TextView
     private lateinit var btnNewChatPlus: TextView
     private lateinit var snowfallView: SnowfallView
 
@@ -73,7 +74,7 @@ class MainActivity : AppCompatActivity() {
         tvAppTitle = findViewById(R.id.tvAppTitle)
         tvWelcomeTitle = findViewById(R.id.tvWelcomeTitle)
         tvModelSubtitle = findViewById(R.id.tvModelSubtitle)
-        tvOwnerCardSub = findViewById(R.id.tvOwnerCardSub)
+        tvSyncCardSub = findViewById(R.id.tvSyncCardSub)
         tvHomeCode = findViewById(R.id.tvHomeCode)
         tvStatus = findViewById(R.id.tvStatus)
         emptyState = findViewById(R.id.emptyState)
@@ -81,7 +82,7 @@ class MainActivity : AppCompatActivity() {
         etPrompt = findViewById(R.id.etPrompt)
         btnSend = findViewById(R.id.btnSend)
         btnClear = findViewById(R.id.btnClear)
-        btnOwner = findViewById(R.id.btnOwner)
+        btnModels = findViewById(R.id.btnModels)
         btnNewChatPlus = findViewById(R.id.btnNewChatPlus)
         snowfallView = findViewById(R.id.snowfallView)
 
@@ -92,7 +93,7 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "Copied", Toast.LENGTH_SHORT).show()
         }
 
-        findViewById<View>(R.id.cardOwnerSetup).setOnClickListener { promptOwnerPin() }
+        findViewById<View>(R.id.cardSyncConfig).setOnClickListener { syncFromSite(showToast = true) }
         findViewById<View>(R.id.cardQuickPrompt).setOnClickListener {
             etPrompt.setText("Write a clean Kotlin helper with error handling")
             etPrompt.setSelection(etPrompt.text.length)
@@ -115,18 +116,42 @@ class MainActivity : AppCompatActivity() {
         }
         btnClear.setOnClickListener(clearAction)
         btnNewChatPlus.setOnClickListener(clearAction)
-        btnOwner.setOnClickListener { promptOwnerPin() }
+        btnModels.setOnClickListener { showModelSwitcher() }
         tvModelSubtitle.setOnClickListener { showModelSwitcher() }
+        ivHeaderAvatar.setOnLongClickListener {
+            promptOwnerPin()
+            true
+        }
+
+        syncFromSite(showToast = false)
     }
 
     override fun onResume() {
         super.onResume()
         applyConfig(ConfigStore.load(this))
+        syncFromSite(showToast = false)
     }
 
     override fun onDestroy() {
         super.onDestroy()
         executor.shutdownNow()
+        syncExecutor.shutdownNow()
+    }
+
+    private fun syncFromSite(showToast: Boolean) {
+        syncExecutor.execute {
+            val updated = RemoteConfigSync.fetchAndApply(this)
+            runOnUiThread {
+                if (updated != null) {
+                    applyConfig(updated)
+                    if (showToast) {
+                        Toast.makeText(this, "Synced latest settings", Toast.LENGTH_SHORT).show()
+                    }
+                } else if (showToast) {
+                    Toast.makeText(this, "Sync failed (offline)", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 
     private fun applyConfig(config: OwnerConfig) {
@@ -136,12 +161,8 @@ class MainActivity : AppCompatActivity() {
         tvAppTitle.text = config.assistantName
         tvWelcomeTitle.text = config.assistantName
         val modeLabel = if (config.apiKey.isBlank()) "Free • ${config.model}" else config.model.ifBlank { "Ready" }
-        tvModelSubtitle.text = "${config.assistantName} • $modeLabel ▾"
-        tvOwnerCardSub.text = if (config.apiKey.isBlank()) {
-            "Free mode active (${config.model}) • Tap to edit rules or add key"
-        } else {
-            "Model: ${config.model} • Tap to edit rules & PFP"
-        }
+        tvModelSubtitle.text = "${config.subtitle} • $modeLabel ▾"
+        tvSyncCardSub.text = "Active model: ${config.model} • Tap to sync from Owner site"
         adapter.updateAssistant(config.assistantName, avatar)
         snowfallView.visibility = if (config.snowEnabled) View.VISIBLE else View.GONE
         if (config.snowEnabled) snowfallView.postInvalidateOnAnimation()
@@ -235,7 +256,7 @@ class MainActivity : AppCompatActivity() {
 
         AlertDialog.Builder(this)
             .setTitle("Owner Access")
-            .setMessage("Enter PIN to edit AI rules, PFP, and API settings:")
+            .setMessage("Enter PIN for local override:")
             .setView(input)
             .setPositiveButton("Unlock") { _, _ ->
                 val entered = input.text.toString()
@@ -265,7 +286,9 @@ class MainActivity : AppCompatActivity() {
         val snapshot = messages.toList()
 
         executor.execute {
-            val result = ChatApiClient.sendChat(config, snapshot)
+            val result = ChatApiClient.sendChat(config, snapshot) { statusMsg ->
+                runOnUiThread { setBusy(true, statusMsg) }
+            }
             runOnUiThread {
                 setBusy(false, null)
                 result.onSuccess { reply ->

@@ -128,10 +128,13 @@ class OwnerSettingsActivity : AppCompatActivity() {
         val pin = etOwnerPin.text.toString().trim().ifEmpty { ConfigStore.DEFAULT_OWNER_PIN }
         val snowEnabled = swSnowEnabled.isChecked
 
+        val current = ConfigStore.load(this)
         ConfigStore.save(
             this,
             OwnerConfig(
                 assistantName = name,
+                subtitle = current.subtitle,
+                avatarUrl = current.avatarUrl,
                 systemRules = rules,
                 endpointUrl = endpoint,
                 apiKey = apiKey,

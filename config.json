@@ -1,0 +1,12 @@
+{
+  "assistantName": "Kitsune AI",
+  "subtitle": "Kitsune AI",
+  "avatarUrl": "",
+  "systemRules": "You are Kitsune AI, a direct, concise, and helpful assistant. Follow the owner's instructions accurately and format code in fenced blocks.",
+  "endpointUrl": "https://text.pollinations.ai/openai",
+  "apiKey": "",
+  "model": "openai",
+  "temperature": 0.7,
+  "maxTokens": 1024,
+  "snowEnabled": true
+}

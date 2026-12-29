@@ -16,10 +16,11 @@ object AvatarHelper {
 
     fun loadCircularAvatar(context: Context, sizePx: Int = 192): Bitmap {
         val customFile = File(context.filesDir, CUSTOM_AVATAR_FILE)
-        val raw = if (customFile.exists()) {
-            BitmapFactory.decodeFile(customFile.absolutePath)
-        } else {
-            null
+        val remoteFile = File(context.filesDir, "remote_avatar.jpg")
+        val raw = when {
+            customFile.exists() -> BitmapFactory.decodeFile(customFile.absolutePath)
+            remoteFile.exists() -> BitmapFactory.decodeFile(remoteFile.absolutePath)
+            else -> null
         } ?: BitmapFactory.decodeResource(context.resources, R.drawable.ai_avatar)
 
         val minDim = minOf(raw.width, raw.height)

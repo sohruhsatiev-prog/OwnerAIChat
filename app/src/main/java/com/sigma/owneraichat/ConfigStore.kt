@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 
 data class OwnerConfig(
     val assistantName: String,
+    val subtitle: String,
+    val avatarUrl: String,
     val systemRules: String,
     val endpointUrl: String,
     val apiKey: String,
@@ -19,6 +21,8 @@ object ConfigStore {
     private const val PREFS_NAME = "owner_ai_config"
 
     private const val KEY_ASSISTANT_NAME = "assistant_name"
+    private const val KEY_SUBTITLE = "subtitle"
+    private const val KEY_AVATAR_URL = "avatar_url"
     private const val KEY_SYSTEM_RULES = "system_rules"
     private const val KEY_ENDPOINT_URL = "endpoint_url"
     private const val KEY_API_KEY = "api_key"
@@ -29,6 +33,8 @@ object ConfigStore {
     private const val KEY_SNOW_ENABLED = "snow_enabled"
 
     const val DEFAULT_ASSISTANT_NAME = "Kitsune AI"
+    const val DEFAULT_SUBTITLE = "Kitsune AI"
+    const val DEFAULT_AVATAR_URL = ""
     const val DEFAULT_SYSTEM_RULES = "You are Kitsune AI, a direct, concise, and helpful assistant. Follow the owner's instructions accurately and format code in fenced blocks."
     const val DEFAULT_ENDPOINT_URL = "https://text.pollinations.ai/openai"
     const val DEFAULT_API_KEY = ""
@@ -55,6 +61,8 @@ object ConfigStore {
 
         return OwnerConfig(
             assistantName = name,
+            subtitle = p.getString(KEY_SUBTITLE, DEFAULT_SUBTITLE) ?: DEFAULT_SUBTITLE,
+            avatarUrl = p.getString(KEY_AVATAR_URL, DEFAULT_AVATAR_URL) ?: DEFAULT_AVATAR_URL,
             systemRules = p.getString(KEY_SYSTEM_RULES, DEFAULT_SYSTEM_RULES) ?: DEFAULT_SYSTEM_RULES,
             endpointUrl = endpoint,
             apiKey = rawKey,
@@ -69,6 +77,8 @@ object ConfigStore {
     fun save(context: Context, config: OwnerConfig) {
         prefs(context).edit()
             .putString(KEY_ASSISTANT_NAME, config.assistantName)
+            .putString(KEY_SUBTITLE, config.subtitle)
+            .putString(KEY_AVATAR_URL, config.avatarUrl)
             .putString(KEY_SYSTEM_RULES, config.systemRules)
             .putString(KEY_ENDPOINT_URL, config.endpointUrl)
             .putString(KEY_API_KEY, config.apiKey)

@@ -15,6 +15,8 @@ data class ChatMessage(
 
 object ChatApiClient {
 
+    private val retrySecondsRegex = Regex("Retry after (\\d+)s", RegexOption.IGNORE_CASE)
+
     private fun isKeylessEndpoint(url: String): Boolean {
         val lower = url.lowercase()
         return lower.contains("pollinations.ai") ||
@@ -35,24 +37,43 @@ object ChatApiClient {
         }
     }
 
-    fun sendChat(config: OwnerConfig, history: List<ChatMessage>): Result<String> {
+    fun sendChat(
+        config: OwnerConfig,
+        history: List<ChatMessage>,
+        onStatus: ((String) -> Unit)? = null
+    ): Result<String> {
         val endpoint = config.endpointUrl.trim()
         if (endpoint.isBlank()) {
-            return Result.failure(IllegalStateException("Endpoint URL is empty. Tap Owner (PIN: ${config.ownerPin}) to set it."))
+            return Result.failure(IllegalStateException("Endpoint URL is empty. Update config.json on your Owner site."))
         }
         if (config.model.isBlank()) {
-            return Result.failure(IllegalStateException("Model name is empty. Tap Owner (PIN: ${config.ownerPin}) to set it."))
+            return Result.failure(IllegalStateException("Model name is empty. Update config.json on your Owner site."))
         }
         if (config.apiKey.isBlank() && !isKeylessEndpoint(endpoint)) {
-            return Result.success(
-                "API key is not set yet.\n\n" +
-                    "To activate live AI replies:\n" +
-                    "1. Tap **Owner** at the top-right (default PIN: `1234`).\n" +
-                    "2. Pick a provider preset (OpenAI, Gemini, Groq, OpenRouter, or Ollama).\n" +
-                    "3. Paste your API key and tap **Save Settings**."
-            )
+            return Result.failure(IllegalStateException("API key is missing for $endpoint. Set it on your Owner site."))
         }
 
+        val first = executeRequest(endpoint, config, history)
+        val firstErr = first.exceptionOrNull()?.message ?: return first
+
+        val match = retrySecondsRegex.find(firstErr)
+        val waitSec = match?.groupValues?.get(1)?.toIntOrNull()
+        if (waitSec != null && waitSec in 1..25) {
+            for (sec in waitSec downTo 1) {
+                onStatus?.invoke("Free limit cooldown: retrying in ${sec}s...")
+                Thread.sleep(1000L)
+            }
+            onStatus?.invoke("Retrying...")
+            return executeRequest(endpoint, config, history)
+        }
+        return first
+    }
+
+    private fun executeRequest(
+        endpoint: String,
+        config: OwnerConfig,
+        history: List<ChatMessage>
+    ): Result<String> {
         return try {
             val url = URL(endpoint)
             val conn = (url.openConnection() as HttpURLConnection).apply {

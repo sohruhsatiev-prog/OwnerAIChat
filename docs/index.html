@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitsune AI — Owner Control Site</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #141619;
+      --border: #262a30;
+      --text: #f5f5f7;
+      --muted: #8e9299;
+      --accent: #38bdf8;
+      --green: #7ee787;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 20px 16px 60px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .header {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 20px;
+    }
+    .header img {
+      width: 52px; height: 52px; border-radius: 50%;
+      border: 1px solid var(--border); object-fit: cover;
+    }
+    .header h1 { margin: 0; font-size: 22px; }
+    .header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 15px; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.6px;
+    }
+    label {
+      display: block; font-size: 12px; color: var(--muted);
+      margin: 12px 0 6px;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: #0d1014;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .chip {
+      background: #1b1e23; color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 12px; font-size: 12px; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 12px;
+    }
+    .toggle input { width: auto; transform: scale(1.2); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      border: none; border-radius: 14px; padding: 12px 18px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #000; flex: 1; }
+    .btn-secondary { background: #1b1e23; color: var(--text); border: 1px solid var(--border); }
+    .status {
+      margin-top: 12px; font-size: 13px; color: var(--green);
+      white-space: pre-wrap;
+    }
+    .status.err { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <img id="previewImg" src="https://raw.githubusercontent.com/sohruhsatiev-prog/OwnerAIChat/main/app/src/main/res/drawable/ai_avatar.jpg" alt="PFP" />
+      <div>
+        <h1>Kitsune AI — Owner Site</h1>
+        <p>Edit rules, model, PFP, API key &amp; snow. Changes sync to all friend APKs.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Identity &amp; Visuals</h2>
+      <label>AI Name</label>
+      <input id="assistantName" placeholder="Kitsune AI" />
+
+      <label>Header Subtitle</label>
+      <input id="subtitle" placeholder="Kitsune AI" />
+
+      <label>Custom PFP Image URL (leave blank for built-in cyber-fox)</label>
+      <input id="avatarUrl" placeholder="https://..." />
+
+      <div class="toggle">
+        <span>Falling Snow Effect</span>
+        <input type="checkbox" id="snowEnabled" checked />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>AI Rules / System Prompt</h2>
+      <textarea id="systemRules" placeholder="Define how Kitsune AI behaves..."></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Model &amp; API Settings</h2>
+      <div class="presets">
+        <span class="chip" onclick="applyPreset('free')">Free (No Key)</span>
+        <span class="chip" onclick="applyPreset('gemini')">Gemini</span>
+        <span class="chip" onclick="applyPreset('groq')">Groq</span>
+        <span class="chip" onclick="applyPreset('openrouter')">OpenRouter</span>
+        <span class="chip" onclick="applyPreset('openai')">OpenAI</span>
+        <span class="chip" onclick="applyPreset('ollama')">Ollama</span>
+      </div>
+
+      <label>Endpoint URL</label>
+      <input id="endpointUrl" />
+
+      <label>Model</label>
+      <input id="model" />
+
+      <label>API Key (leave blank for Free No-Key mode)</label>
+      <input id="apiKey" type="password" placeholder="Optional API key" />
+
+      <div class="row">
+        <div>
+          <label>Temperature (0.0 - 2.0)</label>
+          <input id="temperature" type="number" step="0.1" min="0" max="2" />
+        </div>
+        <div>
+          <label>Max Tokens</label>
+          <input id="maxTokens" type="number" min="16" max="8192" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Publish Changes to App</h2>
+      <label>GitHub Personal Access Token (repo scope, saved only in your browser)</label>
+      <input id="ghToken" type="password" placeholder="ghp_..." />
+      <div class="actions">
+        <button class="btn-primary" onclick="publishToGitHub()">Save &amp; Publish to App</button>
+        <button class="btn-secondary" onclick="downloadJson()">Download config.json</button>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER = "sohruhsatiev-prog";
+    const REPO = "OwnerAIChat";
+    const FILE_PATH = "config.json";
+    const RAW_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${FILE_PATH}`;
+    const API_URL = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}`;
+
+    const presets = {
+      free: { url: "https://text.pollinations.ai/openai", model: "openai" },
+      gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.5-flash" },
+      groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile" },
+      openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "openai/gpt-4o-mini" },
+      openai: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" },
+      ollama: { url: "http://10.0.2.2:11434/v1/chat/completions", model: "llama3" }
+    };
+
+    function applyPreset(name) {
+      const p = presets[name];
+      if (!p) return;
+      document.getElementById("endpointUrl").value = p.url;
+      document.getElementById("model").value = p.model;
+      if (name === "free") document.getElementById("apiKey").value = "";
+    }
+
+    function getFormConfig() {
+      return {
+        assistantName: document.getElementById("assistantName").value.trim() || "Kitsune AI",
+        subtitle: document.getElementById("subtitle").value.trim() || "Kitsune AI",
+        avatarUrl: document.getElementById("avatarUrl").value.trim(),
+        systemRules: document.getElementById("systemRules").value.trim(),
+        endpointUrl: document.getElementById("endpointUrl").value.trim(),
+        apiKey: document.getElementById("apiKey").value.trim(),
+        model: document.getElementById("model").value.trim() || "openai",
+        temperature: parseFloat(document.getElementById("temperature").value) || 0.7,
+        maxTokens: parseInt(document.getElementById("maxTokens").value, 10) || 1024,
+        snowEnabled: document.getElementById("snowEnabled").checked
+      };
+    }
+
+    function setStatus(msg, isErr = false) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.className = isErr ? "status err" : "status";
+    }
+
+    async function loadConfig() {
+      const savedToken = localStorage.getItem("kitsune_gh_token") || "";
+      document.getElementById("ghToken").value = savedToken;
+      try {
+        const res = await fetch(RAW_URL + "?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const cfg = await res.json();
+        document.getElementById("assistantName").value = cfg.assistantName || "Kitsune AI";
+        document.getElementById("subtitle").value = cfg.subtitle || "Kitsune AI";
+        document.getElementById("avatarUrl").value = cfg.avatarUrl || "";
+        document.getElementById("systemRules").value = cfg.systemRules || "";
+        document.getElementById("endpointUrl").value = cfg.endpointUrl || presets.free.url;
+        document.getElementById("apiKey").value = cfg.apiKey || "";
+        document.getElementById("model").value = cfg.model || "openai";
+        document.getElementById("temperature").value = cfg.temperature ?? 0.7;
+        document.getElementById("maxTokens").value = cfg.maxTokens ?? 1024;
+        document.getElementById("snowEnabled").checked = cfg.snowEnabled !== false;
+        if (cfg.avatarUrl) document.getElementById("previewImg").src = cfg.avatarUrl;
+      } catch (e) {
+        setStatus("Loaded defaults (could not fetch config.json: " + e.message + ")", true);
+      }
+    }
+
+    async function publishToGitHub() {
+      const token = document.getElementById("ghToken").value.trim();
+      if (!token) {
+        setStatus("Enter a GitHub Personal Access Token (repo scope) or use Download config.json.", true);
+        return;
+      }
+      localStorage.setItem("kitsune_gh_token", token);
+      setStatus("Publishing config.json to GitHub...");
+      try {
+        const metaRes = await fetch(API_URL, {
+          headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" }
+        });
+        const meta = metaRes.ok ? await metaRes.json() : null;
+        const content = btoa(unescape(encodeURIComponent(JSON.stringify(getFormConfig(), null, 2) + "\n")));
+        const putRes = await fetch(API_URL, {
+          method: "PUT",
+          headers: {
+            Authorization: "Bearer " + token,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: "Update Kitsune AI config from Owner Site",
+            content,
+            sha: meta ? meta.sha : undefined
+          })
+        });
+        if (!putRes.ok) {
+          const errText = await putRes.text();
+          throw new Error("GitHub API " + putRes.status + ": " + errText);
+        }
+        setStatus("Published! All friend apps will sync automatically on next open.");
+      } catch (e) {
+        setStatus("Publish failed: " + e.message, true);
+      }
+    }
+
+    function downloadJson() {
+      const blob = new Blob([JSON.stringify(getFormConfig(), null, 2) + "\n"], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "config.json";
+      a.click();
+      setStatus("Downloaded config.json. Upload/commit it to the OwnerAIChat repo root.");
+    }
+
+    loadConfig();
+  </script>
+</body>
+</html>
