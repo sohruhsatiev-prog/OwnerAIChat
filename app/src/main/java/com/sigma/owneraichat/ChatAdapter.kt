@@ -1,21 +1,25 @@
 package com.sigma.owneraichat
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.ImageView
 import android.widget.TextView
 
 class ChatAdapter(
     private val context: Context,
     private val items: List<ChatMessage>,
-    private var assistantName: String
+    private var assistantName: String,
+    private var aiAvatar: Bitmap
 ) : BaseAdapter() {
 
-    fun updateAssistantName(name: String) {
+    fun updateAssistant(name: String, avatar: Bitmap) {
         assistantName = name
+        aiAvatar = avatar
         notifyDataSetChanged()
     }
 
@@ -27,14 +31,24 @@ class ChatAdapter(
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val view = convertView ?: LayoutInflater.from(context).inflate(R.layout.item_message, parent, false)
+        val ivAvatar = view.findViewById<ImageView>(R.id.ivMsgAvatar)
         val tvSender = view.findViewById<TextView>(R.id.tvSender)
         val tvBody = view.findViewById<TextView>(R.id.tvBody)
 
         val msg = getItem(position)
         val isUser = msg.role == "user"
-        tvSender.text = if (isUser) "You" else assistantName
-        tvSender.setTextColor(if (isUser) Color.parseColor("#81C784") else Color.parseColor("#90CAF9"))
-        tvBody.setBackgroundColor(if (isUser) Color.parseColor("#1E3A2F") else Color.parseColor("#222222"))
+        if (isUser) {
+            ivAvatar.visibility = View.GONE
+            tvSender.text = "You"
+            tvSender.setTextColor(Color.parseColor("#7EE787"))
+            tvBody.setBackgroundResource(R.drawable.bg_bubble_user)
+        } else {
+            ivAvatar.visibility = View.VISIBLE
+            ivAvatar.setImageBitmap(aiAvatar)
+            tvSender.text = assistantName
+            tvSender.setTextColor(Color.parseColor("#38BDF8"))
+            tvBody.setBackgroundResource(R.drawable.bg_bubble_ai)
+        }
         tvBody.text = msg.content
 
         return view

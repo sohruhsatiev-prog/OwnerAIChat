@@ -43,8 +43,10 @@ object ConfigStore {
 
     fun load(context: Context): OwnerConfig {
         val p = prefs(context)
+        val rawName = p.getString(KEY_ASSISTANT_NAME, DEFAULT_ASSISTANT_NAME) ?: DEFAULT_ASSISTANT_NAME
+        val name = if (rawName == "Friend AI") DEFAULT_ASSISTANT_NAME else rawName
         return OwnerConfig(
-            assistantName = p.getString(KEY_ASSISTANT_NAME, DEFAULT_ASSISTANT_NAME) ?: DEFAULT_ASSISTANT_NAME,
+            assistantName = name,
             systemRules = p.getString(KEY_SYSTEM_RULES, DEFAULT_SYSTEM_RULES) ?: DEFAULT_SYSTEM_RULES,
             endpointUrl = p.getString(KEY_ENDPOINT_URL, DEFAULT_ENDPOINT_URL) ?: DEFAULT_ENDPOINT_URL,
             apiKey = p.getString(KEY_API_KEY, DEFAULT_API_KEY) ?: DEFAULT_API_KEY,

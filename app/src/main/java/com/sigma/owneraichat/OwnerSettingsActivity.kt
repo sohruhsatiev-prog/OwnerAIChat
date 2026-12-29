@@ -1,14 +1,21 @@
 package com.sigma.owneraichat
 
+import android.graphics.Color
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class OwnerSettingsActivity : AppCompatActivity() {
 
+    private lateinit var ivAvatarPreview: ImageView
     private lateinit var etAssistantName: EditText
     private lateinit var etSystemRules: EditText
     private lateinit var etEndpointUrl: EditText
@@ -19,10 +26,29 @@ class OwnerSettingsActivity : AppCompatActivity() {
     private lateinit var etOwnerPin: EditText
     private lateinit var swSnowEnabled: SwitchCompat
 
+    private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null && AvatarHelper.saveCustomAvatar(this, uri)) {
+            ivAvatarPreview.setImageBitmap(AvatarHelper.loadCircularAvatar(this, 192))
+            Toast.makeText(this, "Custom PFP updated", Toast.LENGTH_SHORT).show()
+        } else if (uri != null) {
+            Toast.makeText(this, "Failed to load image", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.parseColor("#0D1117")
+        window.navigationBarColor = Color.parseColor("#0D1117")
         setContentView(R.layout.activity_owner_settings)
 
+        val root = findViewById<View>(R.id.ownerScrollRoot)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+
+        ivAvatarPreview = findViewById(R.id.ivOwnerAvatarPreview)
         etAssistantName = findViewById(R.id.etAssistantName)
         etSystemRules = findViewById(R.id.etSystemRules)
         etEndpointUrl = findViewById(R.id.etEndpointUrl)
@@ -35,9 +61,18 @@ class OwnerSettingsActivity : AppCompatActivity() {
 
         loadFields()
 
+        findViewById<Button>(R.id.btnPickAvatar).setOnClickListener {
+            pickImageLauncher.launch("image/*")
+        }
+        findViewById<Button>(R.id.btnResetAvatar).setOnClickListener {
+            AvatarHelper.clearCustomAvatar(this)
+            ivAvatarPreview.setImageBitmap(AvatarHelper.loadCircularAvatar(this, 192))
+            Toast.makeText(this, "Restored default PFP", Toast.LENGTH_SHORT).show()
+        }
         findViewById<Button>(R.id.btnSave).setOnClickListener { saveFields() }
         findViewById<Button>(R.id.btnReset).setOnClickListener {
             ConfigStore.reset(this)
+            AvatarHelper.clearCustomAvatar(this)
             loadFields()
             Toast.makeText(this, "Reset to defaults", Toast.LENGTH_SHORT).show()
         }
@@ -45,6 +80,7 @@ class OwnerSettingsActivity : AppCompatActivity() {
 
     private fun loadFields() {
         val cfg = ConfigStore.load(this)
+        ivAvatarPreview.setImageBitmap(AvatarHelper.loadCircularAvatar(this, 192))
         etAssistantName.setText(cfg.assistantName)
         etSystemRules.setText(cfg.systemRules)
         etEndpointUrl.setText(cfg.endpointUrl)

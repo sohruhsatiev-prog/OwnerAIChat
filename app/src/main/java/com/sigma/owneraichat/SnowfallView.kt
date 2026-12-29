@@ -38,6 +38,12 @@ class SnowfallView @JvmOverloads constructor(
         isFocusable = false
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        lastFrameMs = System.currentTimeMillis()
+        postInvalidateOnAnimation()
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         flakes.clear()
@@ -56,6 +62,7 @@ class SnowfallView @JvmOverloads constructor(
             )
         }
         lastFrameMs = System.currentTimeMillis()
+        postInvalidateOnAnimation()
     }
 
     override fun onDraw(canvas: Canvas) {
