@@ -28,8 +28,8 @@ object ConfigStore {
     private const val KEY_OWNER_PIN = "owner_pin"
     private const val KEY_SNOW_ENABLED = "snow_enabled"
 
-    const val DEFAULT_ASSISTANT_NAME = "Antigravity AI"
-    const val DEFAULT_SYSTEM_RULES = "You are a direct, concise, and helpful AI assistant. Follow the owner's configured instructions accurately and clearly."
+    const val DEFAULT_ASSISTANT_NAME = "Kitsune AI"
+    const val DEFAULT_SYSTEM_RULES = "You are Kitsune AI, a direct, concise, and helpful assistant. Follow the owner's instructions accurately and format code in fenced blocks."
     const val DEFAULT_ENDPOINT_URL = "https://api.openai.com/v1/chat/completions"
     const val DEFAULT_API_KEY = ""
     const val DEFAULT_MODEL = "gpt-4o-mini"
@@ -44,7 +44,7 @@ object ConfigStore {
     fun load(context: Context): OwnerConfig {
         val p = prefs(context)
         val rawName = p.getString(KEY_ASSISTANT_NAME, DEFAULT_ASSISTANT_NAME) ?: DEFAULT_ASSISTANT_NAME
-        val name = if (rawName == "Friend AI") DEFAULT_ASSISTANT_NAME else rawName
+        val name = if (rawName == "Friend AI" || rawName == "Antigravity AI") DEFAULT_ASSISTANT_NAME else rawName
         return OwnerConfig(
             assistantName = name,
             systemRules = p.getString(KEY_SYSTEM_RULES, DEFAULT_SYSTEM_RULES) ?: DEFAULT_SYSTEM_RULES,

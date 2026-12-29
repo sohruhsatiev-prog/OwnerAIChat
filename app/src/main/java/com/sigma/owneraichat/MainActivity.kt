@@ -1,16 +1,22 @@
 package com.sigma.owneraichat
 
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.text.InputType
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -30,19 +36,29 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvAppTitle: TextView
     private lateinit var tvWelcomeTitle: TextView
     private lateinit var tvModelSubtitle: TextView
+    private lateinit var tvOwnerCardSub: TextView
+    private lateinit var tvHomeCode: TextView
     private lateinit var tvStatus: TextView
-    private lateinit var emptyState: LinearLayout
+    private lateinit var emptyState: ScrollView
     private lateinit var lvChat: ListView
     private lateinit var etPrompt: EditText
     private lateinit var btnSend: Button
-    private lateinit var btnClear: Button
-    private lateinit var btnOwner: Button
+    private lateinit var btnClear: TextView
+    private lateinit var btnOwner: TextView
+    private lateinit var btnNewChatPlus: TextView
     private lateinit var snowfallView: SnowfallView
+
+    private val sampleHomeCode = """
+        fun askKitsune(prompt: String): String {
+            val rules = config.systemRules
+            return client.complete(rules, prompt)
+        }
+    """.trimIndent()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.parseColor("#161B22")
-        window.navigationBarColor = Color.parseColor("#161B22")
+        window.statusBarColor = Color.BLACK
+        window.navigationBarColor = Color.BLACK
         setContentView(R.layout.activity_main)
 
         mainContent = findViewById(R.id.mainContent)
@@ -57,6 +73,8 @@ class MainActivity : AppCompatActivity() {
         tvAppTitle = findViewById(R.id.tvAppTitle)
         tvWelcomeTitle = findViewById(R.id.tvWelcomeTitle)
         tvModelSubtitle = findViewById(R.id.tvModelSubtitle)
+        tvOwnerCardSub = findViewById(R.id.tvOwnerCardSub)
+        tvHomeCode = findViewById(R.id.tvHomeCode)
         tvStatus = findViewById(R.id.tvStatus)
         emptyState = findViewById(R.id.emptyState)
         lvChat = findViewById(R.id.lvChat)
@@ -64,7 +82,22 @@ class MainActivity : AppCompatActivity() {
         btnSend = findViewById(R.id.btnSend)
         btnClear = findViewById(R.id.btnClear)
         btnOwner = findViewById(R.id.btnOwner)
+        btnNewChatPlus = findViewById(R.id.btnNewChatPlus)
         snowfallView = findViewById(R.id.snowfallView)
+
+        tvHomeCode.text = highlightSampleCode(sampleHomeCode)
+        findViewById<TextView>(R.id.btnCopyHomeCode).setOnClickListener {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("code", sampleHomeCode))
+            Toast.makeText(this, "Copied", Toast.LENGTH_SHORT).show()
+        }
+
+        findViewById<View>(R.id.cardOwnerSetup).setOnClickListener { promptOwnerPin() }
+        findViewById<View>(R.id.cardQuickPrompt).setOnClickListener {
+            etPrompt.setText("Write a clean Kotlin helper with error handling")
+            etPrompt.setSelection(etPrompt.text.length)
+            etPrompt.requestFocus()
+        }
 
         val config = ConfigStore.load(this)
         val avatar = AvatarHelper.loadCircularAvatar(this, 192)
@@ -75,11 +108,13 @@ class MainActivity : AppCompatActivity() {
         updateEmptyState()
 
         btnSend.setOnClickListener { sendMessage() }
-        btnClear.setOnClickListener {
+        val clearAction = View.OnClickListener {
             messages.clear()
             adapter.notifyDataSetChanged()
             updateEmptyState()
         }
+        btnClear.setOnClickListener(clearAction)
+        btnNewChatPlus.setOnClickListener(clearAction)
         btnOwner.setOnClickListener { promptOwnerPin() }
     }
 
@@ -99,10 +134,47 @@ class MainActivity : AppCompatActivity() {
         ivWelcomeAvatar.setImageBitmap(avatar)
         tvAppTitle.text = config.assistantName
         tvWelcomeTitle.text = config.assistantName
-        tvModelSubtitle.text = config.model.ifBlank { "Not configured" }
+        val keyStatus = if (config.apiKey.isBlank()) "No API key" else config.model.ifBlank { "Ready" }
+        tvModelSubtitle.text = "OwnerAIChat • $keyStatus"
+        tvOwnerCardSub.text = if (config.apiKey.isBlank()) {
+            "API key missing — tap to set key (PIN: ${config.ownerPin})"
+        } else {
+            "Model: ${config.model} • Tap to edit rules & PFP"
+        }
         adapter.updateAssistant(config.assistantName, avatar)
         snowfallView.visibility = if (config.snowEnabled) View.VISIBLE else View.GONE
         if (config.snowEnabled) snowfallView.postInvalidateOnAnimation()
+    }
+
+    private fun highlightSampleCode(code: String): SpannableString {
+        val span = SpannableString(code)
+        val keywords = listOf("fun ", "val ", "return ")
+        for (kw in keywords) {
+            var idx = code.indexOf(kw)
+            while (idx >= 0) {
+                span.setSpan(
+                    ForegroundColorSpan(Color.parseColor("#38BDF8")),
+                    idx,
+                    idx + kw.trim().length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                idx = code.indexOf(kw, idx + kw.length)
+            }
+        }
+        val types = listOf("String")
+        for (t in types) {
+            var idx = code.indexOf(t)
+            while (idx >= 0) {
+                span.setSpan(
+                    ForegroundColorSpan(Color.parseColor("#7EE787")),
+                    idx,
+                    idx + t.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                idx = code.indexOf(t, idx + t.length)
+            }
+        }
+        return span
     }
 
     private fun updateEmptyState() {
@@ -117,7 +189,7 @@ class MainActivity : AppCompatActivity() {
 
         AlertDialog.Builder(this)
             .setTitle("Owner Access")
-            .setMessage("Enter PIN to edit AI rules, PFP, and settings:")
+            .setMessage("Enter PIN to edit AI rules, PFP, and API settings:")
             .setView(input)
             .setPositiveButton("Unlock") { _, _ ->
                 val entered = input.text.toString()
@@ -155,7 +227,7 @@ class MainActivity : AppCompatActivity() {
                     adapter.notifyDataSetChanged()
                     lvChat.setSelection(adapter.count - 1)
                 }.onFailure { err ->
-                    messages.add(ChatMessage("assistant", "Error: ${err.message ?: "Unknown error"}"))
+                    messages.add(ChatMessage("assistant", err.message ?: "Unknown error"))
                     adapter.notifyDataSetChanged()
                     lvChat.setSelection(adapter.count - 1)
                 }

@@ -3,7 +3,7 @@
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D1117">
+    android:background="#000000">
 
     <LinearLayout
         android:id="@+id/mainContent"
@@ -11,19 +11,20 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
+        <!-- Top Bar (Antigravity Style) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="60dp"
-            android:background="#161B22"
+            android:background="#000000"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="14dp"
-            android:paddingEnd="8dp">
+            android:paddingEnd="14dp">
 
             <ImageView
                 android:id="@+id/ivHeaderAvatar"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_marginEnd="10dp"
                 android:contentDescription="AI Avatar"
                 android:scaleType="centerCrop" />
@@ -38,8 +39,10 @@
                     android:id="@+id/tvAppTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/app_name"
-                    android:textColor="#F0F6FC"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Kitsune AI"
+                    android:textColor="#F5F5F7"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -47,28 +50,42 @@
                     android:id="@+id/tvModelSubtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Online"
-                    android:textColor="#38BDF8"
-                    android:textSize="11sp" />
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="OwnerAIChat"
+                    android:textColor="#8E9299"
+                    android:textSize="12sp" />
             </LinearLayout>
 
-            <Button
+            <TextView
                 android:id="@+id/btnClear"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/clear_chat"
-                android:textColor="#8B949E" />
+                android:layout_height="32dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Clear"
+                android:textColor="#E4E6EB"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
-            <Button
+            <TextView
                 android:id="@+id/btnOwner"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/owner_settings"
-                android:textColor="#38BDF8" />
+                android:layout_height="32dp"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Owner"
+                android:textColor="#38BDF8"
+                android:textSize="12sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Chat & Homescreen Area -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -78,94 +95,260 @@
                 android:id="@+id/lvChat"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:clipToPadding="false"
                 android:divider="@null"
                 android:dividerHeight="10dp"
-                android:padding="12dp"
-                android:clipToPadding="false"
+                android:padding="14dp"
                 android:transcriptMode="alwaysScroll" />
 
-            <LinearLayout
+            <ScrollView
                 android:id="@+id/emptyState"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="32dp">
+                android:fillViewport="true">
 
-                <ImageView
-                    android:id="@+id/ivWelcomeAvatar"
-                    android:layout_width="88dp"
-                    android:layout_height="88dp"
-                    android:layout_marginBottom="16dp"
-                    android:contentDescription="Welcome Avatar"
-                    android:scaleType="centerCrop" />
-
-                <TextView
-                    android:id="@+id/tvWelcomeTitle"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Antigravity AI"
-                    android:textColor="#F0F6FC"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center"
-                    android:text="Ask anything. Owner controls rules, model &amp; PFP."
-                    android:textColor="#8B949E"
-                    android:textSize="14sp" />
-            </LinearLayout>
+                    <ImageView
+                        android:id="@+id/ivWelcomeAvatar"
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="10dp"
+                        android:contentDescription="Welcome Avatar"
+                        android:scaleType="centerCrop" />
+
+                    <TextView
+                        android:id="@+id/tvWelcomeTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Kitsune AI"
+                        android:textColor="#F5F5F7"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvWelcomeSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="16dp"
+                        android:text="Owner-controlled AI workspace"
+                        android:textColor="#8E9299"
+                        android:textSize="13sp" />
+
+                    <!-- Sample Code Card (Antigravity Style) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:background="@drawable/bg_code_block"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="kotlin"
+                                android:textColor="#8E9299"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/btnCopyHomeCode"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Copy"
+                                android:textColor="#8E9299"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="#20242A" />
+
+                        <TextView
+                            android:id="@+id/tvHomeCode"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:lineSpacingExtra="3dp"
+                            android:padding="14dp"
+                            android:textColor="#E4E6EB"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Action Card 1: Configure Owner -->
+                    <LinearLayout
+                        android:id="@+id/cardOwnerSetup"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:background="@drawable/bg_card_dark"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Owner Rules, API Key &amp; PFP"
+                                android:textColor="#F5F5F7"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvOwnerCardSub"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Tap to unlock Owner panel (PIN: 1234)"
+                                android:textColor="#8E9299"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="&gt;"
+                            android:textColor="#8E9299"
+                            android:textSize="16sp" />
+                    </LinearLayout>
+
+                    <!-- Action Card 2: Quick Coding Prompt -->
+                    <LinearLayout
+                        android:id="@+id/cardQuickPrompt"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_card_dark"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Try a coding prompt"
+                                android:textColor="#F5F5F7"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Write a clean Kotlin helper with error handling"
+                                android:textColor="#38BDF8"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="&gt;"
+                            android:textColor="#8E9299"
+                            android:textSize="16sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
         </FrameLayout>
 
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
             android:paddingBottom="4dp"
             android:textColor="#38BDF8"
             android:textSize="12sp"
             android:visibility="gone" />
 
+        <!-- Bottom Composer Pill (Antigravity Style) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#161B22"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="10dp">
+            android:background="#000000"
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="10dp">
 
-            <EditText
-                android:id="@+id/etPrompt"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@drawable/bg_input"
-                android:hint="@string/message_hint"
-                android:imeOptions="actionSend"
-                android:inputType="textMultiLine|textCapSentences"
-                android:maxLines="4"
-                android:paddingStart="16dp"
-                android:paddingTop="10dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="10dp"
-                android:textColor="#F0F6FC"
-                android:textColorHint="#6E7681" />
+                android:background="@drawable/bg_composer"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="6dp">
 
-            <Button
-                android:id="@+id/btnSend"
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_send_btn"
-                android:text="@string/send"
-                android:textAllCaps="false"
-                android:textColor="#0D1117"
-                android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/btnNewChatPlus"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:gravity="center"
+                    android:text="+"
+                    android:textColor="#E4E6EB"
+                    android:textSize="22sp" />
+
+                <EditText
+                    android:id="@+id/etPrompt"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:hint="Steer or ask"
+                    android:imeOptions="actionSend"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:maxLines="4"
+                    android:paddingStart="8dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="8dp"
+                    android:textColor="#F5F5F7"
+                    android:textColorHint="#6E737B"
+                    android:textSize="15sp" />
+
+                <Button
+                    android:id="@+id/btnSend"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_send_btn"
+                    android:minWidth="64dp"
+                    android:text="Send"
+                    android:textAllCaps="false"
+                    android:textColor="#000000"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 

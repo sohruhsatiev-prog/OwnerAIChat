@@ -69,6 +69,26 @@ class OwnerSettingsActivity : AppCompatActivity() {
             ivAvatarPreview.setImageBitmap(AvatarHelper.loadCircularAvatar(this, 192))
             Toast.makeText(this, "Restored default PFP", Toast.LENGTH_SHORT).show()
         }
+        findViewById<Button>(R.id.btnPresetOpenAI).setOnClickListener {
+            etEndpointUrl.setText("https://api.openai.com/v1/chat/completions")
+            etModel.setText("gpt-4o-mini")
+        }
+        findViewById<Button>(R.id.btnPresetGemini).setOnClickListener {
+            etEndpointUrl.setText("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
+            etModel.setText("gemini-2.5-flash")
+        }
+        findViewById<Button>(R.id.btnPresetGroq).setOnClickListener {
+            etEndpointUrl.setText("https://api.groq.com/openai/v1/chat/completions")
+            etModel.setText("llama-3.3-70b-versatile")
+        }
+        findViewById<Button>(R.id.btnPresetOpenRouter).setOnClickListener {
+            etEndpointUrl.setText("https://openrouter.ai/api/v1/chat/completions")
+            etModel.setText("openai/gpt-4o-mini")
+        }
+        findViewById<Button>(R.id.btnPresetOllama).setOnClickListener {
+            etEndpointUrl.setText("http://10.0.2.2:11434/v1/chat/completions")
+            etModel.setText("llama3")
+        }
         findViewById<Button>(R.id.btnSave).setOnClickListener { saveFields() }
         findViewById<Button>(R.id.btnReset).setOnClickListener {
             ConfigStore.reset(this)

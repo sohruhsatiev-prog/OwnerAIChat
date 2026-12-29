@@ -15,16 +15,45 @@ data class ChatMessage(
 
 object ChatApiClient {
 
+    private fun isLocalEndpoint(url: String): Boolean {
+        val lower = url.lowercase()
+        return lower.contains("127.0.0.1") ||
+            lower.contains("localhost") ||
+            lower.contains("10.0.2.2") ||
+            lower.contains("192.168.") ||
+            lower.contains("10.0.")
+    }
+
+    private fun extractErrorMessage(status: Int, body: String): String {
+        return try {
+            val errObj = JSONObject(body).optJSONObject("error")
+            val msg = errObj?.optString("message", "")?.trim().orEmpty()
+            if (msg.isNotEmpty()) "API Error ($status): $msg" else "HTTP $status: $body"
+        } catch (_: Exception) {
+            "HTTP $status: $body"
+        }
+    }
+
     fun sendChat(config: OwnerConfig, history: List<ChatMessage>): Result<String> {
-        if (config.endpointUrl.isBlank()) {
-            return Result.failure(IllegalStateException("Endpoint URL is empty. Configure it in Owner settings."))
+        val endpoint = config.endpointUrl.trim()
+        if (endpoint.isBlank()) {
+            return Result.failure(IllegalStateException("Endpoint URL is empty. Tap Owner (PIN: ${config.ownerPin}) to set it."))
         }
         if (config.model.isBlank()) {
-            return Result.failure(IllegalStateException("Model name is empty. Configure it in Owner settings."))
+            return Result.failure(IllegalStateException("Model name is empty. Tap Owner (PIN: ${config.ownerPin}) to set it."))
+        }
+        if (config.apiKey.isBlank() && !isLocalEndpoint(endpoint)) {
+            return Result.success(
+                "API key is not set yet.\n\n" +
+                    "To activate live AI replies:\n" +
+                    "1. Tap **Owner** at the top-right (default PIN: `1234`).\n" +
+                    "2. Pick a provider preset (OpenAI, Gemini, Groq, OpenRouter, or Ollama).\n" +
+                    "3. Paste your API key and tap **Save Settings**."
+            )
         }
 
         return try {
-            val url = URL(config.endpointUrl.trim())
+            val url = URL(endpoint)
             val conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = 15_000
@@ -70,17 +99,17 @@ object ChatApiClient {
             } ?: ""
 
             if (status !in 200..299) {
-                return Result.failure(RuntimeException("HTTP $status: $body"))
+                return Result.failure(RuntimeException(extractErrorMessage(status, body)))
             }
 
             val json = JSONObject(body)
             val choices = json.optJSONArray("choices")
-                ?: return Result.failure(RuntimeException("Missing 'choices' in response: $body"))
+                ?: return Result.failure(RuntimeException("Missing 'choices' in response."))
             if (choices.length() == 0) {
-                return Result.failure(RuntimeException("Empty 'choices' in response: $body"))
+                return Result.failure(RuntimeException("Empty 'choices' in response."))
             }
             val messageObj = choices.getJSONObject(0).optJSONObject("message")
-                ?: return Result.failure(RuntimeException("Missing 'message' in choice: $body"))
+                ?: return Result.failure(RuntimeException("Missing 'message' in choice."))
             val reply = messageObj.optString("content", "").trim()
             if (reply.isEmpty()) {
                 return Result.failure(RuntimeException("Empty reply content from model."))
