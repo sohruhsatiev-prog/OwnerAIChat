@@ -69,6 +69,11 @@ class OwnerSettingsActivity : AppCompatActivity() {
             ivAvatarPreview.setImageBitmap(AvatarHelper.loadCircularAvatar(this, 192))
             Toast.makeText(this, "Restored default PFP", Toast.LENGTH_SHORT).show()
         }
+        findViewById<Button>(R.id.btnPresetFree).setOnClickListener {
+            etEndpointUrl.setText(ConfigStore.DEFAULT_ENDPOINT_URL)
+            etApiKey.setText("")
+            etModel.setText(ConfigStore.DEFAULT_MODEL)
+        }
         findViewById<Button>(R.id.btnPresetOpenAI).setOnClickListener {
             etEndpointUrl.setText("https://api.openai.com/v1/chat/completions")
             etModel.setText("gpt-4o-mini")

@@ -15,9 +15,10 @@ data class ChatMessage(
 
 object ChatApiClient {
 
-    private fun isLocalEndpoint(url: String): Boolean {
+    private fun isKeylessEndpoint(url: String): Boolean {
         val lower = url.lowercase()
-        return lower.contains("127.0.0.1") ||
+        return lower.contains("pollinations.ai") ||
+            lower.contains("127.0.0.1") ||
             lower.contains("localhost") ||
             lower.contains("10.0.2.2") ||
             lower.contains("192.168.") ||
@@ -42,7 +43,7 @@ object ChatApiClient {
         if (config.model.isBlank()) {
             return Result.failure(IllegalStateException("Model name is empty. Tap Owner (PIN: ${config.ownerPin}) to set it."))
         }
-        if (config.apiKey.isBlank() && !isLocalEndpoint(endpoint)) {
+        if (config.apiKey.isBlank() && !isKeylessEndpoint(endpoint)) {
             return Result.success(
                 "API key is not set yet.\n\n" +
                     "To activate live AI replies:\n" +

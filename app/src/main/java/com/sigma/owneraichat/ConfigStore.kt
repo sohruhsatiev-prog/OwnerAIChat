@@ -30,9 +30,9 @@ object ConfigStore {
 
     const val DEFAULT_ASSISTANT_NAME = "Kitsune AI"
     const val DEFAULT_SYSTEM_RULES = "You are Kitsune AI, a direct, concise, and helpful assistant. Follow the owner's instructions accurately and format code in fenced blocks."
-    const val DEFAULT_ENDPOINT_URL = "https://api.openai.com/v1/chat/completions"
+    const val DEFAULT_ENDPOINT_URL = "https://text.pollinations.ai/openai"
     const val DEFAULT_API_KEY = ""
-    const val DEFAULT_MODEL = "gpt-4o-mini"
+    const val DEFAULT_MODEL = "openai"
     const val DEFAULT_TEMPERATURE = 0.7
     const val DEFAULT_MAX_TOKENS = 1024
     const val DEFAULT_OWNER_PIN = "1234"
@@ -45,12 +45,20 @@ object ConfigStore {
         val p = prefs(context)
         val rawName = p.getString(KEY_ASSISTANT_NAME, DEFAULT_ASSISTANT_NAME) ?: DEFAULT_ASSISTANT_NAME
         val name = if (rawName == "Friend AI" || rawName == "Antigravity AI") DEFAULT_ASSISTANT_NAME else rawName
+        val rawKey = p.getString(KEY_API_KEY, DEFAULT_API_KEY) ?: DEFAULT_API_KEY
+        val rawEndpoint = p.getString(KEY_ENDPOINT_URL, DEFAULT_ENDPOINT_URL) ?: DEFAULT_ENDPOINT_URL
+        val rawModel = p.getString(KEY_MODEL, DEFAULT_MODEL) ?: DEFAULT_MODEL
+
+        val useFreeDefault = rawKey.isBlank() && rawEndpoint == "https://api.openai.com/v1/chat/completions"
+        val endpoint = if (useFreeDefault) DEFAULT_ENDPOINT_URL else rawEndpoint
+        val model = if (useFreeDefault && rawModel == "gpt-4o-mini") DEFAULT_MODEL else rawModel
+
         return OwnerConfig(
             assistantName = name,
             systemRules = p.getString(KEY_SYSTEM_RULES, DEFAULT_SYSTEM_RULES) ?: DEFAULT_SYSTEM_RULES,
-            endpointUrl = p.getString(KEY_ENDPOINT_URL, DEFAULT_ENDPOINT_URL) ?: DEFAULT_ENDPOINT_URL,
-            apiKey = p.getString(KEY_API_KEY, DEFAULT_API_KEY) ?: DEFAULT_API_KEY,
-            model = p.getString(KEY_MODEL, DEFAULT_MODEL) ?: DEFAULT_MODEL,
+            endpointUrl = endpoint,
+            apiKey = rawKey,
+            model = model,
             temperature = p.getFloat(KEY_TEMPERATURE, DEFAULT_TEMPERATURE.toFloat()).toDouble(),
             maxTokens = p.getInt(KEY_MAX_TOKENS, DEFAULT_MAX_TOKENS),
             ownerPin = p.getString(KEY_OWNER_PIN, DEFAULT_OWNER_PIN) ?: DEFAULT_OWNER_PIN,

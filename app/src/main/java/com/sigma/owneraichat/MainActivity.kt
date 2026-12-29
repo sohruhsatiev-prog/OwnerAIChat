@@ -116,6 +116,7 @@ class MainActivity : AppCompatActivity() {
         btnClear.setOnClickListener(clearAction)
         btnNewChatPlus.setOnClickListener(clearAction)
         btnOwner.setOnClickListener { promptOwnerPin() }
+        tvModelSubtitle.setOnClickListener { showModelSwitcher() }
     }
 
     override fun onResume() {
@@ -134,16 +135,61 @@ class MainActivity : AppCompatActivity() {
         ivWelcomeAvatar.setImageBitmap(avatar)
         tvAppTitle.text = config.assistantName
         tvWelcomeTitle.text = config.assistantName
-        val keyStatus = if (config.apiKey.isBlank()) "No API key" else config.model.ifBlank { "Ready" }
-        tvModelSubtitle.text = "OwnerAIChat • $keyStatus"
+        val modeLabel = if (config.apiKey.isBlank()) "Free • ${config.model}" else config.model.ifBlank { "Ready" }
+        tvModelSubtitle.text = "${config.assistantName} • $modeLabel ▾"
         tvOwnerCardSub.text = if (config.apiKey.isBlank()) {
-            "API key missing — tap to set key (PIN: ${config.ownerPin})"
+            "Free mode active (${config.model}) • Tap to edit rules or add key"
         } else {
             "Model: ${config.model} • Tap to edit rules & PFP"
         }
         adapter.updateAssistant(config.assistantName, avatar)
         snowfallView.visibility = if (config.snowEnabled) View.VISIBLE else View.GONE
         if (config.snowEnabled) snowfallView.postInvalidateOnAnimation()
+    }
+
+    private fun showModelSwitcher() {
+        val models = arrayOf(
+            "openai (Free No-Key)",
+            "mistral (Free No-Key)",
+            "llama (Free No-Key)",
+            "qwen-coder (Free No-Key)",
+            "deepseek (Free No-Key)",
+            "Custom model..."
+        )
+        val modelIds = arrayOf("openai", "mistral", "llama", "qwen-coder", "deepseek")
+        AlertDialog.Builder(this)
+            .setTitle("Choose AI Model")
+            .setItems(models) { _, which ->
+                val cfg = ConfigStore.load(this)
+                if (which < modelIds.size) {
+                    val updated = cfg.copy(
+                        endpointUrl = if (cfg.apiKey.isBlank()) ConfigStore.DEFAULT_ENDPOINT_URL else cfg.endpointUrl,
+                        model = modelIds[which]
+                    )
+                    ConfigStore.save(this, updated)
+                    applyConfig(updated)
+                    Toast.makeText(this, "Model: ${modelIds[which]}", Toast.LENGTH_SHORT).show()
+                } else {
+                    val input = EditText(this).apply {
+                        setText(cfg.model)
+                        hint = "Enter model ID"
+                    }
+                    AlertDialog.Builder(this)
+                        .setTitle("Custom Model")
+                        .setView(input)
+                        .setPositiveButton("Set") { _, _ ->
+                            val custom = input.text.toString().trim()
+                            if (custom.isNotEmpty()) {
+                                val updated = cfg.copy(model = custom)
+                                ConfigStore.save(this, updated)
+                                applyConfig(updated)
+                            }
+                        }
+                        .setNegativeButton("Cancel", null)
+                        .show()
+                }
+            }
+            .show()
     }
 
     private fun highlightSampleCode(code: String): SpannableString {
