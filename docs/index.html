@@ -441,6 +441,7 @@
     }
 
     function getFormConfig() {
+      const tempRaw = String(document.getElementById("temperature").value || "0.7").replace(",", ".");
       return {
         assistantName: document.getElementById("assistantName").value.trim() || "Kitsune AI",
         subtitle: document.getElementById("subtitle").value.trim() || "Kitsune AI",
@@ -449,7 +450,7 @@
         endpointUrl: document.getElementById("endpointUrl").value.trim(),
         apiKey: document.getElementById("apiKey").value.trim(),
         model: document.getElementById("model").value.trim() || "openai",
-        temperature: parseFloat(document.getElementById("temperature").value) || 0.7,
+        temperature: parseFloat(tempRaw) || 0.7,
         maxTokens: parseInt(document.getElementById("maxTokens").value, 10) || 1024,
         snowEnabled: document.getElementById("snowEnabled").checked
       };
@@ -487,7 +488,7 @@
     async function publishToGitHub() {
       const token = document.getElementById("ghToken").value.trim();
       if (!token) {
-        setStatus("Enter a GitHub Personal Access Token (repo scope) or click Download config.json.", true);
+        setStatus("No token entered. Either create a token above or click 'Copy & Edit on GitHub'.", true);
         return;
       }
       localStorage.setItem("kitsune_gh_token", token);
@@ -496,6 +497,9 @@
         const metaRes = await fetch(API_URL, {
           headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" }
         });
+        if (metaRes.status === 401) {
+          throw new Error("Invalid or expired GitHub token (401). Create a fresh token with 'repo' scope or use 'Copy & Edit on GitHub'.");
+        }
         const meta = metaRes.ok ? await metaRes.json() : null;
         const content = btoa(unescape(encodeURIComponent(JSON.stringify(getFormConfig(), null, 2) + "\n")));
         const putRes = await fetch(API_URL, {
@@ -519,6 +523,17 @@
       } catch (e) {
         setStatus("Publish failed: " + e.message, true);
       }
+    }
+
+    async function copyAndEditOnGitHub() {
+      const text = JSON.stringify(getFormConfig(), null, 2) + "\n";
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus("Copied config.json to clipboard! Opening GitHub editor...");
+      } catch (_) {
+        setStatus("Opening GitHub editor...");
+      }
+      window.open(`https://github.com/${OWNER}/${REPO}/edit/main/${FILE_PATH}`, "_blank", "noopener");
     }
 
     function downloadJson() {
