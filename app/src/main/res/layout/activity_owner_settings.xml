@@ -176,12 +176,21 @@
             android:id="@+id/etOwnerPin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="12dp"
             android:background="#222222"
             android:inputType="numberPassword"
             android:padding="10dp"
             android:textColor="#FFFFFF"
             android:singleLine="true" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swSnowEnabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="Falling Snow Effect"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp" />
 
         <Button
             android:id="@+id/btnSave"

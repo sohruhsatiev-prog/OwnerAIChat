@@ -11,7 +11,8 @@ data class OwnerConfig(
     val model: String,
     val temperature: Double,
     val maxTokens: Int,
-    val ownerPin: String
+    val ownerPin: String,
+    val snowEnabled: Boolean
 )
 
 object ConfigStore {
@@ -25,15 +26,17 @@ object ConfigStore {
     private const val KEY_TEMPERATURE = "temperature"
     private const val KEY_MAX_TOKENS = "max_tokens"
     private const val KEY_OWNER_PIN = "owner_pin"
+    private const val KEY_SNOW_ENABLED = "snow_enabled"
 
-    const val DEFAULT_ASSISTANT_NAME = "Friend AI"
-    const val DEFAULT_SYSTEM_RULES = "You are a helpful, friendly AI assistant configured by the app owner."
+    const val DEFAULT_ASSISTANT_NAME = "Antigravity AI"
+    const val DEFAULT_SYSTEM_RULES = "You are a direct, concise, and helpful AI assistant. Follow the owner's configured instructions accurately and clearly."
     const val DEFAULT_ENDPOINT_URL = "https://api.openai.com/v1/chat/completions"
     const val DEFAULT_API_KEY = ""
     const val DEFAULT_MODEL = "gpt-4o-mini"
     const val DEFAULT_TEMPERATURE = 0.7
-    const val DEFAULT_MAX_TOKENS = 512
+    const val DEFAULT_MAX_TOKENS = 1024
     const val DEFAULT_OWNER_PIN = "1234"
+    const val DEFAULT_SNOW_ENABLED = true
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -48,7 +51,8 @@ object ConfigStore {
             model = p.getString(KEY_MODEL, DEFAULT_MODEL) ?: DEFAULT_MODEL,
             temperature = p.getFloat(KEY_TEMPERATURE, DEFAULT_TEMPERATURE.toFloat()).toDouble(),
             maxTokens = p.getInt(KEY_MAX_TOKENS, DEFAULT_MAX_TOKENS),
-            ownerPin = p.getString(KEY_OWNER_PIN, DEFAULT_OWNER_PIN) ?: DEFAULT_OWNER_PIN
+            ownerPin = p.getString(KEY_OWNER_PIN, DEFAULT_OWNER_PIN) ?: DEFAULT_OWNER_PIN,
+            snowEnabled = p.getBoolean(KEY_SNOW_ENABLED, DEFAULT_SNOW_ENABLED)
         )
     }
 
@@ -62,6 +66,7 @@ object ConfigStore {
             .putFloat(KEY_TEMPERATURE, config.temperature.toFloat())
             .putInt(KEY_MAX_TOKENS, config.maxTokens)
             .putString(KEY_OWNER_PIN, config.ownerPin)
+            .putBoolean(KEY_SNOW_ENABLED, config.snowEnabled)
             .apply()
     }
 

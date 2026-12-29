@@ -26,6 +26,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnSend: Button
     private lateinit var btnClear: Button
     private lateinit var btnOwner: Button
+    private lateinit var snowfallView: SnowfallView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,9 +39,11 @@ class MainActivity : AppCompatActivity() {
         btnSend = findViewById(R.id.btnSend)
         btnClear = findViewById(R.id.btnClear)
         btnOwner = findViewById(R.id.btnOwner)
+        snowfallView = findViewById(R.id.snowfallView)
 
         val config = ConfigStore.load(this)
         tvAppTitle.text = config.assistantName
+        snowfallView.visibility = if (config.snowEnabled) View.VISIBLE else View.GONE
 
         adapter = ChatAdapter(this, messages, config.assistantName)
         lvChat.adapter = adapter
@@ -58,6 +61,7 @@ class MainActivity : AppCompatActivity() {
         val config = ConfigStore.load(this)
         tvAppTitle.text = config.assistantName
         adapter.updateAssistantName(config.assistantName)
+        snowfallView.visibility = if (config.snowEnabled) View.VISIBLE else View.GONE
     }
 
     override fun onDestroy() {

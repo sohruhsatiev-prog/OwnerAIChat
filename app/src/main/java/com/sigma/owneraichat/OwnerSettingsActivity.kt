@@ -5,6 +5,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
 
 class OwnerSettingsActivity : AppCompatActivity() {
 
@@ -16,6 +17,7 @@ class OwnerSettingsActivity : AppCompatActivity() {
     private lateinit var etTemperature: EditText
     private lateinit var etMaxTokens: EditText
     private lateinit var etOwnerPin: EditText
+    private lateinit var swSnowEnabled: SwitchCompat
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,6 +31,7 @@ class OwnerSettingsActivity : AppCompatActivity() {
         etTemperature = findViewById(R.id.etTemperature)
         etMaxTokens = findViewById(R.id.etMaxTokens)
         etOwnerPin = findViewById(R.id.etOwnerPin)
+        swSnowEnabled = findViewById(R.id.swSnowEnabled)
 
         loadFields()
 
@@ -50,6 +53,7 @@ class OwnerSettingsActivity : AppCompatActivity() {
         etTemperature.setText(cfg.temperature.toString())
         etMaxTokens.setText(cfg.maxTokens.toString())
         etOwnerPin.setText(cfg.ownerPin)
+        swSnowEnabled.isChecked = cfg.snowEnabled
     }
 
     private fun saveFields() {
@@ -61,6 +65,7 @@ class OwnerSettingsActivity : AppCompatActivity() {
         val temp = etTemperature.text.toString().toDoubleOrNull()?.coerceIn(0.0, 2.0) ?: ConfigStore.DEFAULT_TEMPERATURE
         val maxTokens = etMaxTokens.text.toString().toIntOrNull()?.coerceAtLeast(16) ?: ConfigStore.DEFAULT_MAX_TOKENS
         val pin = etOwnerPin.text.toString().trim().ifEmpty { ConfigStore.DEFAULT_OWNER_PIN }
+        val snowEnabled = swSnowEnabled.isChecked
 
         ConfigStore.save(
             this,
@@ -72,7 +77,8 @@ class OwnerSettingsActivity : AppCompatActivity() {
                 model = model,
                 temperature = temp,
                 maxTokens = maxTokens,
-                ownerPin = pin
+                ownerPin = pin,
+                snowEnabled = snowEnabled
             )
         )
         Toast.makeText(this, "Settings saved", Toast.LENGTH_SHORT).show()
