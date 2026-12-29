@@ -1,0 +1,71 @@
+package com.sigma.owneraichat
+
+import android.content.Context
+import android.content.SharedPreferences
+
+data class OwnerConfig(
+    val assistantName: String,
+    val systemRules: String,
+    val endpointUrl: String,
+    val apiKey: String,
+    val model: String,
+    val temperature: Double,
+    val maxTokens: Int,
+    val ownerPin: String
+)
+
+object ConfigStore {
+    private const val PREFS_NAME = "owner_ai_config"
+
+    private const val KEY_ASSISTANT_NAME = "assistant_name"
+    private const val KEY_SYSTEM_RULES = "system_rules"
+    private const val KEY_ENDPOINT_URL = "endpoint_url"
+    private const val KEY_API_KEY = "api_key"
+    private const val KEY_MODEL = "model"
+    private const val KEY_TEMPERATURE = "temperature"
+    private const val KEY_MAX_TOKENS = "max_tokens"
+    private const val KEY_OWNER_PIN = "owner_pin"
+
+    const val DEFAULT_ASSISTANT_NAME = "Friend AI"
+    const val DEFAULT_SYSTEM_RULES = "You are a helpful, friendly AI assistant configured by the app owner."
+    const val DEFAULT_ENDPOINT_URL = "https://api.openai.com/v1/chat/completions"
+    const val DEFAULT_API_KEY = ""
+    const val DEFAULT_MODEL = "gpt-4o-mini"
+    const val DEFAULT_TEMPERATURE = 0.7
+    const val DEFAULT_MAX_TOKENS = 512
+    const val DEFAULT_OWNER_PIN = "1234"
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun load(context: Context): OwnerConfig {
+        val p = prefs(context)
+        return OwnerConfig(
+            assistantName = p.getString(KEY_ASSISTANT_NAME, DEFAULT_ASSISTANT_NAME) ?: DEFAULT_ASSISTANT_NAME,
+            systemRules = p.getString(KEY_SYSTEM_RULES, DEFAULT_SYSTEM_RULES) ?: DEFAULT_SYSTEM_RULES,
+            endpointUrl = p.getString(KEY_ENDPOINT_URL, DEFAULT_ENDPOINT_URL) ?: DEFAULT_ENDPOINT_URL,
+            apiKey = p.getString(KEY_API_KEY, DEFAULT_API_KEY) ?: DEFAULT_API_KEY,
+            model = p.getString(KEY_MODEL, DEFAULT_MODEL) ?: DEFAULT_MODEL,
+            temperature = p.getFloat(KEY_TEMPERATURE, DEFAULT_TEMPERATURE.toFloat()).toDouble(),
+            maxTokens = p.getInt(KEY_MAX_TOKENS, DEFAULT_MAX_TOKENS),
+            ownerPin = p.getString(KEY_OWNER_PIN, DEFAULT_OWNER_PIN) ?: DEFAULT_OWNER_PIN
+        )
+    }
+
+    fun save(context: Context, config: OwnerConfig) {
+        prefs(context).edit()
+            .putString(KEY_ASSISTANT_NAME, config.assistantName)
+            .putString(KEY_SYSTEM_RULES, config.systemRules)
+            .putString(KEY_ENDPOINT_URL, config.endpointUrl)
+            .putString(KEY_API_KEY, config.apiKey)
+            .putString(KEY_MODEL, config.model)
+            .putFloat(KEY_TEMPERATURE, config.temperature.toFloat())
+            .putInt(KEY_MAX_TOKENS, config.maxTokens)
+            .putString(KEY_OWNER_PIN, config.ownerPin)
+            .apply()
+    }
+
+    fun reset(context: Context) {
+        prefs(context).edit().clear().apply()
+    }
+}

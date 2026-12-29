@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Owner AI Chat</string>
+    <string name="owner_settings">Owner</string>
+    <string name="clear_chat">Clear</string>
+    <string name="send">Send</string>
+    <string name="message_hint">Type a message...</string>
+    <string name="owner_panel_title">Owner Control Panel</string>
+    <string name="save_settings">Save Settings</string>
+    <string name="reset_defaults">Reset Defaults</string>
+</resources>

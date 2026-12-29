@@ -1,0 +1,131 @@
+package com.sigma.owneraichat
+
+import android.app.AlertDialog
+import android.content.Intent
+import android.os.Bundle
+import android.text.InputType
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.ListView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import java.util.concurrent.Executors
+
+class MainActivity : AppCompatActivity() {
+
+    private val executor = Executors.newSingleThreadExecutor()
+    private val messages = mutableListOf<ChatMessage>()
+
+    private lateinit var adapter: ChatAdapter
+    private lateinit var tvAppTitle: TextView
+    private lateinit var tvStatus: TextView
+    private lateinit var lvChat: ListView
+    private lateinit var etPrompt: EditText
+    private lateinit var btnSend: Button
+    private lateinit var btnClear: Button
+    private lateinit var btnOwner: Button
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        tvAppTitle = findViewById(R.id.tvAppTitle)
+        tvStatus = findViewById(R.id.tvStatus)
+        lvChat = findViewById(R.id.lvChat)
+        etPrompt = findViewById(R.id.etPrompt)
+        btnSend = findViewById(R.id.btnSend)
+        btnClear = findViewById(R.id.btnClear)
+        btnOwner = findViewById(R.id.btnOwner)
+
+        val config = ConfigStore.load(this)
+        tvAppTitle.text = config.assistantName
+
+        adapter = ChatAdapter(this, messages, config.assistantName)
+        lvChat.adapter = adapter
+
+        btnSend.setOnClickListener { sendMessage() }
+        btnClear.setOnClickListener {
+            messages.clear()
+            adapter.notifyDataSetChanged()
+        }
+        btnOwner.setOnClickListener { promptOwnerPin() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val config = ConfigStore.load(this)
+        tvAppTitle.text = config.assistantName
+        adapter.updateAssistantName(config.assistantName)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        executor.shutdownNow()
+    }
+
+    private fun promptOwnerPin() {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            hint = "Enter Owner PIN"
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Owner Access")
+            .setMessage("Enter PIN to edit AI rules and settings:")
+            .setView(input)
+            .setPositiveButton("Unlock") { _, _ ->
+                val entered = input.text.toString()
+                val expected = ConfigStore.load(this).ownerPin
+                if (entered == expected) {
+                    startActivity(Intent(this, OwnerSettingsActivity::class.java))
+                } else {
+                    Toast.makeText(this, "Invalid PIN", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun sendMessage() {
+        val text = etPrompt.text.toString().trim()
+        if (text.isEmpty()) return
+
+        val config = ConfigStore.load(this)
+        etPrompt.setText("")
+        messages.add(ChatMessage("user", text))
+        adapter.notifyDataSetChanged()
+        lvChat.setSelection(adapter.count - 1)
+
+        setBusy(true, "Thinking...")
+        val snapshot = messages.toList()
+
+        executor.execute {
+            val result = ChatApiClient.sendChat(config, snapshot)
+            runOnUiThread {
+                setBusy(false, null)
+                result.onSuccess { reply ->
+                    messages.add(ChatMessage("assistant", reply))
+                    adapter.notifyDataSetChanged()
+                    lvChat.setSelection(adapter.count - 1)
+                }.onFailure { err ->
+                    messages.add(ChatMessage("assistant", "Error: ${err.message ?: "Unknown error"}"))
+                    adapter.notifyDataSetChanged()
+                    lvChat.setSelection(adapter.count - 1)
+                }
+            }
+        }
+    }
+
+    private fun setBusy(busy: Boolean, statusText: String?) {
+        btnSend.isEnabled = !busy
+        etPrompt.isEnabled = !busy
+        if (statusText != null) {
+            tvStatus.text = statusText
+            tvStatus.visibility = View.VISIBLE
+        } else {
+            tvStatus.visibility = View.GONE
+        }
+    }
+}
